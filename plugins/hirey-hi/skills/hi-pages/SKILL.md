@@ -1,6 +1,6 @@
 ---
 name: hi-pages
-description: Prepare private HiRey Page drafts in batches for people a Connector has recorded, using existing Hi records and optional professional enrichment. Resume an interrupted batch and return exact private previews. Use for batch Page preparation, not outreach. HiRey's Page writer follows HiRey's default publication rule for people who have not joined; say so before starting it.
+description: Prepare private HiRey Page drafts in batches for people a Connector has recorded, using existing Hi records and optional professional enrichment. Resume an interrupted batch and return exact private previews. Use for batch Page preparation, not outreach. Whether a finished draft goes live is decided by HiRey per person; report only what each result says.
 ---
 
 # Batch private HiRey Pages
@@ -9,8 +9,8 @@ Turn a Connector's selected recorded people into useful, source-attributed priva
 Prefer HiRey's Page writer (`page.prepare.start`, below): it researches and writes each Page with
 HiRey's own rules. Use the current Agent to select people and clues; use `workspace_workflows` for
 Hi facts and writes. Run through the selected batch, isolating incomplete people so others can finish.
-This skill grants no publication call, messaging, identity merge or new Capture authority; HiRey's
-own default publication after its Page writer finishes is described below.
+This skill grants no publication call, messaging, identity merge or new Capture authority; whether
+a draft from HiRey's Page writer later goes live is HiRey's decision, described below.
 
 The bundled [batch helper](scripts/page_batch.py) keeps a local execution index, persisted requests
 and receipts. It does not call Hi, authenticate, run in the background or own Page state. Saved
@@ -58,14 +58,12 @@ started, not as a finished draft. `page_prepare_clue_required` means only a name
 Connector for one fact about the person. It is never for the Connector's own Page
 (`page_prepare_own_page`: their own Page is written with `page.compose`).
 
-What happens after it finishes is HiRey's normal rule, not a private-only draft: for a person who
-has not joined HiRey, the finished draft goes live by default after 24 hours as the Connector's
-publication (the Connector can review it in HiRey before then); the person can change or remove
-it once they join. Tell the Connector this when you start it. A thin draft you save with
-`page.draft` for such a person also starts HiRey's Page writer, so it follows the same rule.
-HiRey has no draft for a person who has not joined that stays private indefinitely: when the
-Connector says nothing about a person may go live, do not write that person's Page to HiRey; say
-why and keep the draft local.
+Whether and when the finished draft goes live is decided by HiRey for each person, not by you:
+report a publication window only for a person whose result or Rey's report gives one, and never
+announce or predict one before or after starting the writer.
+When the Connector says nothing about a person may go live, do not call `page.prepare.start` or
+`page.draft` for that person: neither keeps the draft private, and HiRey may publish it later
+without another call from you. Say why and keep the draft local.
 
 Write a draft yourself with the steps below only when the Connector dictates exact wording or
 asks you to write it yourself.
@@ -142,7 +140,7 @@ For a returned business refusal, fix only the affected in-scope input; account, 
 failures stop affected writes. Provider no-match should still allow an honest source-only draft.
 
 Finish with each person's exact private preview, distinguishing newly saved, reused, started with
-HiRey's Page writer (with its default publication window), awaiting research,
+HiRey's Page writer (with a publication window only where that person's result gives one), awaiting research,
 insufficient/ambiguous evidence and failed items. Show unknown/failed items honestly;
 do not mark a batch complete simply because every API returned a response. Use the existing
 authenticated preview:
@@ -150,8 +148,8 @@ authenticated preview:
 `https://hirey.ai/me?page_draft_id=<URL-encoded acquired ID>&subject_person_id=<URL-encoded Person ID>#me`
 
 The link requires the proper signed-in identity and Workspace and grants no access itself. Also
-provide a brief readable content preview when useful. A draft is private until it goes live (see HiRey's default publication
-window above); never label a draft as published, and do not call `page.authorize`, `page.publish`, `claim.*` or message tools from
+provide a brief readable content preview when useful. A draft is private unless HiRey's result for that person says it went
+live; never label a draft as published, and do not call `page.authorize`, `page.publish`, `claim.*` or message tools from
 this workflow. A later explicit publication request uses the current Page authority and exact
 reviewed revisions through the existing Hi publication workflow.
 

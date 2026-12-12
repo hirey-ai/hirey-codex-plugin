@@ -10,8 +10,9 @@ or asks to continue an Agentic Media work.
 This version covers only the first four product steps: receive, prepare, preview, and publish/share on
 HiRey. Social-platform OAuth and posting are a later phase and must not be offered as available.
 
-Start with `hi_agent_status({"client_plugin_host":"codex","client_plugin_version":"0.2.35"})`, then call
-`workspace_workflows` with `action: catalog`. Read
+Start with `hi_agent_status({"client_plugin_host":"codex","client_plugin_version":"0.2.39"})`, then discover the live contract through `workspace_workflows`:
+`action: "catalog"` with `payload: { view: "families" }`, then
+`payload: { family: "<family>" }` (or no payload for every visible operation). Read
 [references/control-contract.md](references/control-contract.md) before moving bytes.
 
 ## One user-facing entry
@@ -28,8 +29,11 @@ media reference may move only through a live catalog-described Core copy operati
 
 ## Require the live contract
 
-Before acting, require these exact operations in the fresh catalog and call `describe` for each one
-used by the requested flow:
+Before acting, `describe` each exact operation used by the requested flow. The top-level `action`
+enum lists only the default tier, so an operation absent from it is still available: find it with
+`catalog`, inspect it with `describe`, and invoke it with `action: "call"` and
+`payload: { operation: "<operation>", payload: { ... }, confirmation }`. These are the operations to
+describe:
 
 - `agentic_media.work.create`
 - `agentic_media.upload.describe`
@@ -44,9 +48,9 @@ used by the requested flow:
 - `media.credit.add`, `media.credit.list` and `media.credit.withdraw` to name people
 - `media.get` to read a video's state, download its current recording and read back an edit
 
-Stop with `contract_not_describable` if an operation, payload, result, confirmation requirement,
-idempotency rule, or limit is missing. The live service is authoritative; this list is routing
-guidance, not permission to invent a missing operation.
+Stop with `contract_not_describable` if `catalog` and `describe` cannot return an operation,
+payload, result, confirmation requirement, idempotency rule, or limit. The live service is
+authoritative; this list is routing guidance, not permission to invent a missing operation.
 
 ## Upload the local file
 
@@ -83,7 +87,7 @@ progress using only byte/part counts, percent, rate, ETA, work ref, upload ref, 
 For `raw_source`, the service converts the video to a standard MP4 (H.264/AAC); it does not edit
 it. Poll `agentic_media.work.status` and show the returned private preview. HiRey has no video
 editor: to change a video, make the edit yourself and follow "Edit a video and write it back"
-below. (`agentic_media.work.revise` is retired and refuses with `video_edit_not_available`.)
+below. (`agentic_media.work.revise` is retired and refuses with `capability_retired`.)
 
 For `final_master`, the uploaded video must remain the output video byte-for-byte. The service may
 inspect it and derive a cover/playback presentation, but must return `no_edit_verified=true`.
