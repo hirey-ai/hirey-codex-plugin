@@ -1,7 +1,9 @@
 # Agentic Media first-four control contract
 
 The live `workspace_workflows` catalog and each operation's `describe` response are authoritative.
-This reference fixes orchestration invariants only.
+The top-level `action` enum is only the default tier: discover other operations through `catalog`
+and `describe`, and invoke them with `action: "call"` and
+`payload: { operation, payload, confirmation }`. This reference fixes orchestration invariants only.
 
 ## State sequence
 

@@ -5,8 +5,16 @@ description: Use the existing Product Signal and Repair Case operations through 
 
 # Hi Repair
 
-Use `workspace_workflows`; call `action: catalog` first and follow the live definitions for the
-existing `product_signal.*` and `repair.*` operations.
+Use `workspace_workflows`. Its top-level `action` enum lists the default-tier operations plus
+`catalog`, `describe` and `call`; the rest of the catalog is reached in tiers:
+
+1. `action: "catalog"` with `payload: { view: "families" }`, then with
+   `payload: { family: "<family>" }`, lists the operations in a family.
+2. `action: "describe"` with `payload: { operation: "<operation>" }` returns the exact contract.
+3. Invoke a non-default operation with `action: "call"` and
+   `payload: { operation, payload, confirmation }`.
+
+Follow the live definitions for the existing `product_signal.*` and `repair.*` operations.
 
 - Reporter: `product_signal.submit`, then `product_signal.get`; use
   `product_signal.verify_repair` only after the release asks the reporter to verify.
@@ -18,7 +26,11 @@ existing `product_signal.*` and `repair.*` operations.
   `repair.case.create`.
 - Repair worker: use only a current `repair.grant.*` authority and an exclusive
   `repair.run.claim`; keep the lease with `repair.run.heartbeat`, attach bounded evidence, and end
-  with `repair.run.finish`.
+  with `repair.run.finish`. `repair.run.claim`, `repair.run.heartbeat` and `repair.run.finish` are
+  internal-step protocol operations and may be omitted from a `catalog` listing. Inspect each with
+  `action: "describe"` (`payload: { operation: "repair.run.claim" }`) and call it directly in
+  `action` or through `action: "call"` (`payload: { operation: "repair.run.claim", payload: ... }`);
+  a listing omission does not make it unavailable.
 - When the same attachment is useful to the Problem Case, call `repair.case.add_evidence` with
   `evidence_kind: media` and the same `media_asset_id`. Do not upload a second copy. Media evidence
   remains private and is not a publication request.
